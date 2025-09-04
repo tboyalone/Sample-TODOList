@@ -36,7 +36,7 @@ const App = () => {
           placeholder="Add a new task..."
           value={newTask}
           onChange={(e) => setNewTask(e.target.value)}
-          className="border border-gray-300 rounded-md p-2 mr-2 w-80"
+          className="border border-gray-300 rounded-md p-2 mr-2 w-50 md:w-80"
         ></input>
         <button
           className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 hover:shadow hover:cursor-pointer"
@@ -54,22 +54,22 @@ const App = () => {
         </button>
       </div>
 
-      <div className="mt-6 w-96 flex flex-row items-center">
+      <div className="mt-6 w-96 flex flex-col md:flex-row items-center justify-center">
         <button
           className={`${
             filter === "all"
-              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
-              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
+              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 my-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
+              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 my-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
           }`}
           onClick={() => setFilter("all")}
         >
-          All Task
+          All
         </button>
         <button
           className={`${
             filter === "pending"
-              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
-              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
+              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 my-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
+              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 my-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
           }`}
           onClick={() => setFilter("pending")}
         >
@@ -78,20 +78,29 @@ const App = () => {
         <button
           className={`${
             filter === "completed"
-              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
-              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
+              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 my-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
+              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 my-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
           }`}
           onClick={() => setFilter("completed")}
         >
           Completed
         </button>
+        {
+        filteredTasks.length > 0 ? (
+          <button
+            className="bg-red-500 text-white px-4 py-2 rounded-md mr-2 my-2 hover:bg-red-600 hover:shadow hover:cursor-pointer"
+            onClick={() => updatedStorage([])}
+          >
+            Clear
+          </button>
+        ) : 
+        (null)
+        }
       </div>
       <div className="mt-6 w-96">
-        {
-          filteredTasks.length === 0 && (
-            <p className="text-gray-500 text-center">No tasks found</p>
-          ) 
-        }
+        {filteredTasks.length === 0 && (
+          <p className="text-gray-500 text-center">No tasks found!</p>
+        )}
         <ul className="space-y-2">
           {filteredTasks.map((task) => (
             <li className="flex justify-between items-center border-b border-gray-300 py-2">
