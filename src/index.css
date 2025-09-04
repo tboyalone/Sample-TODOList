@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+body {
+    height: 100vh;
+    background-image: url("/src/assets/todoList2.jpg");
+    background-size: cover;
+    background-position:unset;
+    background-repeat:repeat-y;
+    background-attachment: fixed;
+}

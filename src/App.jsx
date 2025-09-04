@@ -3,18 +3,32 @@ import { Check } from 'lucide-react'
 
 const App = () => {
 
-  const [tasks, setTasks] = useState([
-    { id: 1, text: 'Sample Task 1', completed: false },
-    { id: 2, text: 'Sample Task 2', completed: true },
-    { id: 3, text: 'Sample Task 3', completed: false },
-  ]);
+  const [tasks, setTasks] = useState(() => {
+    const savedTasks = localStorage.getItem('tasks');
+    return savedTasks ? JSON.parse(savedTasks) : [];
+  });
+  
   const [newTask, setNewTask] = useState('');
 
   const [filter, setFilter] = useState('all');
 
+  const filteredTasks = tasks.filter(task => {
+    if (filter === 'all') {
+      return true;
+    } else if (filter === 'pending') {
+      return !task.completed;
+    } else if (filter === 'completed') {
+      return task.completed;
+    }
+  });
+
+  const updatedStorage = (updateItem) => {
+    setTasks(updateItem)
+    localStorage.setItem('tasks', JSON.stringify(updateItem))
+  };
 
   return (
-    <div className="flex flex-col items-center max-w-md mt-10 m-auto h-screen hover:shadow-lg rounded-lg  bg-white">
+    <div className="flex flex-col items-center max-w-md mt-10 m-auto hover:shadow-lg rounded-lg  bg-white pb-5">
       <h2 className="text-3xl font-bold text-center">TODO List</h2>
       <div className="mt-4 flex">
         <input
@@ -28,7 +42,7 @@ const App = () => {
           className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 hover:shadow hover:cursor-pointer"
           onClick={() => {
             if (newTask.trim() !== "") {
-              setTasks([
+              updatedStorage([
                 ...tasks,
                 { id: Date.now(), text: newTask, completed: false },
               ]);
@@ -41,27 +55,54 @@ const App = () => {
       </div>
 
       <div className="mt-6 w-96 flex flex-row items-center">
-        <button className="bg-blue-500 text-white px-4 py-2 rounded-md mr-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer">
+        <button
+          className={`${
+            filter === "all"
+              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
+              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
+          }`}
+          onClick={() => setFilter("all")}
+        >
           All Task
         </button>
-        <button className="bg-blue-500 text-white px-4 py-2 rounded-md mr-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer">
+        <button
+          className={`${
+            filter === "pending"
+              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
+              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
+          }`}
+          onClick={() => setFilter("pending")}
+        >
           Pending
         </button>
-        <button className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 hover:shadow hover:cursor-pointer">
+        <button
+          className={`${
+            filter === "completed"
+              ? "bg-gray-300 text-black px-4 py-2 rounded-md mr-2 hover:bg-gray-400 hover:shadow hover:cursor-pointer"
+              : "bg-blue-500 text-white px-4 py-2 rounded-md mr-2 hover:bg-blue-600 hover:shadow hover:cursor-pointer"
+          }`}
+          onClick={() => setFilter("completed")}
+        >
           Completed
         </button>
       </div>
       <div className="mt-6 w-96">
-        <ul>
-          {tasks.map((task) => (
+        {
+          filteredTasks.length === 0 && (
+            <p className="text-gray-500 text-center">No tasks found</p>
+          ) 
+        }
+        <ul className="space-y-2">
+          {filteredTasks.map((task) => (
             <li className="flex justify-between items-center border-b border-gray-300 py-2">
               <span>{task.text}</span>
               {!task.completed ? null : <Check />}
               <div>
                 <button
                   className="bg-green-500 text-white px-2 py-1 rounded-md mr-2 hover:bg-green-600 hover:shadow hover:cursor-pointer"
+                  key={task.id}
                   onClick={() => {
-                    setTasks(
+                    updatedStorage(
                       tasks.map((t) =>
                         t.id === task.id ? { ...t, completed: !t.completed } : t
                       )
@@ -70,7 +111,12 @@ const App = () => {
                 >
                   {task.completed ? "Undo" : "Complete"}
                 </button>
-                <button className="bg-red-500 text-white px-2 py-1 rounded-md hover:bg-red-600 hover:shadow hover:cursor-pointer" onClick={() => setTasks(tasks.filter((t) => t.id !== task.id))}>
+                <button
+                  className="bg-red-500 text-white px-2 py-1 rounded-md hover:bg-red-600 hover:shadow hover:cursor-pointer"
+                  onClick={() =>
+                    updatedStorage(tasks.filter((t) => t.id !== task.id))
+                  }
+                >
                   Delete
                 </button>
               </div>
